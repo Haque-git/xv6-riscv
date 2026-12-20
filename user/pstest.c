@@ -16,14 +16,14 @@ main(int argc, char *argv[])
   for (char *s = argv[1]; *s; s++) {
     if (*s < '0' || *s > '9' ||
         n > (2147483647 - (*s - '0')) / 10) {
-      printf("pstest: invalid process count\n");
+      printf("Error: Number of children must be between 1 and 5.\n");
       exit(1);
     }
     n = n * 10 + (*s - '0');
   }
 
   if (n < 1 || n > 5) {
-    printf("pstest: invalid process count\n");
+    printf("Error: Number of children must be between 1 and 5.\n");
     exit(1);
   }
 

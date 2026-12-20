@@ -14,19 +14,19 @@ main(int argc, char *argv[])
   for (char *s = argv[1]; *s; s++) {
     if (*s < '0' || *s > '9' ||
         pid > (2147483647 - (*s - '0')) / 10) {
-      printf("psinfo: invalid PID\n");
+      printf("Error: Invalid PID.\n");
       exit(1);
     }
     pid = pid * 10 + (*s - '0');
   }
 
   if (pid <= 0) {
-    printf("psinfo: invalid PID\n");
+    printf("Error: Invalid PID.\n");
     exit(1);
   }
 
   if (psinfo(pid) < 0) {
-    printf("psinfo: process not found\n");
+    printf("Error: Process not found.\n");
     exit(1);
   }
 
