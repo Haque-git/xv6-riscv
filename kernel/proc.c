@@ -701,3 +701,158 @@ procdump(void)
     printk("\n");
   }
 }
+
+// Print information for the process with the given PID.
+int
+procinfo(int pid)
+{
+  static char *states[] = {
+    [UNUSED]    = "UNUSED",
+    [USED]      = "USED",
+    [SLEEPING]  = "SLEEPING",
+    [RUNNABLE]  = "RUNNABLE",
+    [RUNNING]   = "RUNNING",
+    [ZOMBIE]    = "ZOMBIE"
+  };
+  struct proc *p;
+  char *state;
+  char name[16];
+  int found_pid;
+  uint64 size;
+
+  if (pid <= 0)
+    return -1;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state == UNUSED) {
+      release(&p->lock);
+      continue;
+    }
+    if (p->pid == pid) {
+      if (p->state >= 0 && p->state < NELEM(states) && states[p->state])
+        state = states[p->state];
+      else
+        state = "UNKNOWN";
+      found_pid = p->pid;
+      safestrcpy(name, p->name, sizeof(name));
+      size = p->sz;
+      release(&p->lock);
+      printk("Process ID : %d\n", found_pid);
+      printk("Process Name : %s\n", name);
+      printk("Process State : %s\n", state);
+      printk("Memory Size : %lu bytes\n", size);
+      return 0;
+    }
+    release(&p->lock);
+  }
+  return -1;
+}
+
+// Print processes in the requested process state.
+int
+procfilter(int state)
+{
+  static char *states[] = {
+    [UNUSED]    = "UNUSED",
+    [USED]      = "USED",
+    [SLEEPING]  = "SLEEPING",
+    [RUNNABLE]  = "RUNNABLE",
+    [RUNNING]   = "RUNNING",
+    [ZOMBIE]    = "ZOMBIE"
+  };
+  struct proc *p;
+  int count = 0;
+  int header_printed = 0;
+
+  if (state < USED || state > ZOMBIE)
+    return -1;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED && p->state == state) {
+      char name[16];
+      char *match_state;
+      int pid = p->pid;
+
+      safestrcpy(name, p->name, sizeof(name));
+      match_state = states[p->state];
+      release(&p->lock);
+      if (!header_printed) {
+        printk("PID STATE NAME\n");
+        header_printed = 1;
+      }
+      printk("%d %s %s\n", pid, match_state, name);
+      count++;
+      continue;
+    }
+    release(&p->lock);
+  }
+  return count;
+}
+
+// Count process-table entries that are not UNUSED.
+int
+proccount(void)
+{
+  struct proc *p;
+  int count = 0;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED)
+      count++;
+    release(&p->lock);
+  }
+  return count;
+}
+
+// Display statistics for each process-table state.
+void
+procstat(void)
+{
+  struct proc *p;
+  int unused = 0;
+  int used = 0;
+  int sleeping = 0;
+  int runnable = 0;
+  int running = 0;
+  int zombie = 0;
+  int allocated;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    switch (p->state) {
+    case UNUSED:
+      unused++;
+      break;
+    case USED:
+      used++;
+      break;
+    case SLEEPING:
+      sleeping++;
+      break;
+    case RUNNABLE:
+      runnable++;
+      break;
+    case RUNNING:
+      running++;
+      break;
+    case ZOMBIE:
+      zombie++;
+      break;
+    }
+    release(&p->lock);
+  }
+
+  allocated = used + sleeping + runnable + running + zombie;
+  printk("Process Table Statistics\n");
+  printk("Total Process Slots : %d\n", NPROC);
+  printk("Allocated Processes : %d\n", allocated);
+  printk("USED : %d\n", used);
+  printk("SLEEPING : %d\n", sleeping);
+  printk("RUNNABLE : %d\n", runnable);
+  printk("RUNNING : %d\n", running);
+  printk("ZOMBIE : %d\n", zombie);
+  printk("UNUSED : %d\n", unused);
+}
