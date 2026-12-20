@@ -7,6 +7,11 @@
 #include "proc.h"
 #include "vm.h"
 
+extern int procinfo(int);
+extern int procfilter(int);
+extern int proccount(void);
+extern void procstat(void);
+
 uint64
 sys_exit(void)
 {
@@ -118,6 +123,36 @@ sys_ps(void)
   return 0;
 }
 
+uint64
+sys_psinfo(void)
+{
+  int pid;
+
+  argint(0, &pid);
+  return procinfo(pid);
+}
+
+uint64
+sys_psfilter(void)
+{
+  int state;
+
+  argint(0, &state);
+  return procfilter(state);
+}
+
+uint64
+sys_pscount(void)
+{
+  return proccount();
+}
+
+uint64
+sys_psstat(void)
+{
+  procstat();
+  return 0;
+}
 
 extern uint ticks;
 extern struct spinlock tickslock;
