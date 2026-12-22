@@ -27,3 +27,4 @@
 #define SYS_psfilter 26
 #define SYS_pscount 27
 #define SYS_psstat 28
+#define SYS_settickets 29

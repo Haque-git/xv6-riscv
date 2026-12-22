@@ -158,6 +158,7 @@ UPROGS=\
 	$U/_pscount\
 	$U/_psstat\
 	$U/_pstest\
+	$U/_test_scheduler\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

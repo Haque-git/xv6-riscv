@@ -109,6 +109,7 @@ extern uint64 sys_psinfo(void);
 extern uint64 sys_psfilter(void);
 extern uint64 sys_pscount(void);
 extern uint64 sys_psstat(void);
+extern uint64 sys_settickets(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -142,6 +143,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_psfilter] = sys_psfilter,
   [SYS_pscount] = sys_pscount,
   [SYS_psstat] = sys_psstat,
+  [SYS_settickets] = sys_settickets,
   // clang-format on
 };
 
